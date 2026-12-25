@@ -1,5 +1,5 @@
 /**
- * Cerish Seller — máy chủ tài khoản + CRM, chạy trên Google Apps Script, dữ liệu nằm trong Google Sheet của chủ tool.
+ * Seller Toolkit — máy chủ tài khoản + CRM, chạy trên Google Apps Script, dữ liệu nằm trong Google Sheet của chủ tool.
  *
  * Cài đặt: chạy hàm setup() một lần (cấp quyền), rồi Triển khai > Ứng dụng web:
  *   - Thực thi với tư cách: Tôi
@@ -19,7 +19,7 @@ var USER_STATUS = ['Mới', 'Đã gọi', 'Đang may mẫu', 'Đã chốt', 'Kh�
 function setup() {
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('SHEET_ID');
-  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Cerish Seller - Du lieu khach hang');
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Seller Toolkit - Du lieu khach hang');
   if (!id) props.setProperty('SHEET_ID', ss.getId());
   Object.keys(TABS).forEach(function (name) {
     var sh = ss.getSheetByName(name) || ss.insertSheet(name);
@@ -34,7 +34,7 @@ function setup() {
   Logger.log('XONG. Sheet dữ liệu: ' + ss.getUrl());
 }
 
-function doGet() { return out_({ ok: true, name: 'Cerish Seller API' }); }
+function doGet() { return out_({ ok: true, name: 'Seller Toolkit API' }); }
 
 function doPost(e) {
   try {
@@ -57,17 +57,14 @@ var ACTIONS = {
   register: function (q) {
     throttle_('reg', 40, 600);
     var phone = phone_(q.phone), email = email_(q.email), key = key_(q.key);
-    var name = need_(q.name, 80, 'Bạn nhập họ tên giúp nhé.'), industry = need_(q.industry, 60, 'Bạn chọn ngành hàng giúp nhé.');
-    if (q.agree !== true) fail_('Bạn cần đồng ý điều khoản để tạo tài khoản.');
-    var plat = str_(q.platforms, 60), shop = str_(q.shop, 80);
-    if (!shop && plat !== 'Chưa bán') fail_('Bạn nhập tên shop trên sàn giúp nhé.');
+    var name = need_(q.name, 80, 'Bạn nhập họ tên giúp nhé.'), ok = q.contact === true;
     var users = rows_('KhachHang');
     if (users.some(function (u) { return u.sdt === phone; })) fail_('Số điện thoại này đã có tài khoản. Bạn đăng nhập hoặc bấm Quên mật khẩu.');
     if (users.some(function (u) { return u.email === email; })) fail_('Email này đã có tài khoản.');
     var salt = rand_(), now = now_();
     var u = {
-      id: 'KH' + rand_().slice(0, 10), ngay_tao: now, sdt: phone, email: email, ho_ten: name, ten_shop: shop, nganh_hang: industry,
-      san_ban: plat, cho_phep_lien_he: q.contact === true ? 'có' : 'không', ngay_dong_y: now, vai_tro: 'seller', trang_thai: 'Mới',
+      id: 'KH' + rand_().slice(0, 10), ngay_tao: now, sdt: phone, email: email, ho_ten: name, ten_shop: str_(q.shop, 80), nganh_hang: str_(q.industry, 60),
+      san_ban: str_(q.platforms, 60), cho_phep_lien_he: ok ? 'có' : 'không', ngay_dong_y: ok ? now : '', vai_tro: 'seller', trang_thai: 'Mới',
       ghi_chu: '', dang_nhap_cuoi: now, muoi: salt, ma_bam: hash_(salt + key)
     };
     add_('KhachHang', u);
@@ -95,7 +92,7 @@ var ACTIONS = {
     if (u) {
       var code = String(parseInt(rand_().slice(0, 8), 16) % 900000 + 100000);
       CacheService.getScriptCache().put('code_' + phone, JSON.stringify({ h: hash_(phone + code), n: 0 }), 900);
-      MailApp.sendEmail(email, 'Mã đặt lại mật khẩu Cerish Seller', 'Mã của bạn là ' + code + '. Mã dùng được trong 15 phút.\nNếu bạn không yêu cầu, hãy bỏ qua email này.');
+      MailApp.sendEmail(email, 'Mã đặt lại mật khẩu Seller Toolkit', 'Mã của bạn là ' + code + '. Mã dùng được trong 15 phút.\nNếu bạn không yêu cầu, hãy bỏ qua email này.');
     }
     return { ok: true };
   },
