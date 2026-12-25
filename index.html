@@ -386,6 +386,13 @@ dialog.dlg{border:0;border-radius:18px;padding:24px;max-width:560px;width:calc(1
 dialog.dlg::backdrop{background:rgba(42,18,48,.55)}
 dialog.dlg h3{font-size:21px;margin-bottom:10px}
 dialog.dlg li{margin-bottom:8px}
+fieldset.pick{border:0;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+fieldset.pick legend{font-size:13px;font-weight:500;color:var(--muted);padding:0;margin-bottom:6px}
+fieldset.pick label{position:relative;cursor:pointer}
+fieldset.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset.pick label>span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--border-2);border-radius:999px;font-size:14px;font-weight:600}
+fieldset.pick input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+fieldset.pick input:focus-visible+span{outline:3px solid var(--tape);outline-offset:2px}
 /* sản phẩm + CRM */
 .crm-f{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
 .crmrow{cursor:pointer}.crmrow:hover td{background:var(--surface-2)}
@@ -1267,7 +1274,7 @@ S.VIEWS['guide']=function(root){
  '<h2>Dashboard Tổng</h2>'+
  '<p>Tải file "Tất cả đơn hàng" và "Creative data" cùng kỳ. Đơn huỷ được loại, tiền hoàn được trừ khỏi doanh thu. Phí sàn ở đây là ước tính; số quyết toán thật xem ở Báo cáo doanh thu.</p>'+
  '<h2>Tính giá bán</h2>'+
- '<p>Mẫu có đủ tên, giá vốn và giá bán được tự lưu vào "Sản phẩm của tôi" trong tài khoản của bạn. Đội ngũ Cerish xem được mục này.</p>'+
+ '<p>Mẫu có đủ tên, giá vốn và giá bán được tự lưu vào "Sản phẩm của tôi" trong tài khoản của bạn.</p>'+
  '<ul><li><b>Giá hoà vốn</b> = (Giá vốn + Phí cố định) ÷ (1 − Tổng phí %).</li>'+
  '<li><b>Lợi nhuận mỗi đơn</b> = Giá bán − Giá vốn − Giá bán × Tổng phí % − Phí cố định.</li>'+
  '<li><b>ROI hoà vốn</b> = mức ROAS (doanh thu trên mỗi đồng ads) thấp nhất để không lỗ.</li></ul>'+
