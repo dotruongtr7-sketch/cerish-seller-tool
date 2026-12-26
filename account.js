@@ -44,7 +44,7 @@ function privacy(){
 }
 
 /* ---------- đăng nhập / đăng ký ---------- */
-function closeGate(){var g=$('#authpg');if(g)g.remove();document.removeEventListener('keydown',esc_);}
+function closeGate(){var g=$('#authpg');if(g)g.remove();$('#app').inert=false;document.removeEventListener('keydown',esc_);}
 function dismiss(){closeGate();if(!S.current||A.locked(S.current))S.go('tt-price');}
 function esc_(e){if(e.key==='Escape')dismiss();}
 function pwField(id,label,ac){return '<div class="field"><label for="'+id+'">'+label+'</label><div class="pwwrap"><input class="input" type="password" id="'+id+'" autocomplete="'+ac+'" required><button type="button" data-pw="'+id+'">Hiện</button></div></div>';}
@@ -62,10 +62,13 @@ function gate(mode,note,next){
   forgot:['Quên mật khẩu','Nhập đúng số điện thoại và email đã đăng ký, mã 6 số sẽ gửi về email.',phone+email,'Gửi mã','<button type="button" class="linkbtn" data-m="login">Quay lại đăng nhập</button>'],
   reset:['Đặt mật khẩu mới','Nếu số điện thoại và email khớp, mã đã được gửi. Bạn xem cả hộp thư Spam.',phone+f('au_code','Mã 6 số','inputmode="numeric" autocomplete="one-time-code" maxlength="6" required')+pwField('au_pw','Mật khẩu mới','new-password'),'Đổi mật khẩu','<button type="button" class="linkbtn" data-m="forgot">Gửi lại mã</button>']
  }[mode];
- var tiles=[['price','Tính giá bán','#ffd76a'],['report','Báo cáo lãi lỗ','#8fe3b4'],['chart','Quảng cáo','#ffb1cc'],['booking','Hiệu quả booking','#ffbd8a']];
- g.innerHTML='<div class="auth-l"><div class="lg">Seller Toolkit</div><h1>Biết lãi thật trên từng chiếc quần</h1><div class="auth-t">'+tiles.map(function(t){return '<div style="background:'+t[2]+'">'+S.svg(t[0])+t[1]+'</div>';}).join('')+'</div></div>'+
-  '<div class="auth-r"><form class="auth-box" id="au_form" novalidate><h2>'+F[0]+'</h2><p class="sub">'+F[1]+'</p>'+F[2]+'<button class="btn primary" id="au_go">'+F[3]+'</button><div id="au_msg"></div><div class="alt">'+F[4]+'</div></form></div><button type="button" class="auth-x" id="au_close" aria-label="Đóng">×</button>';
- document.body.appendChild(g);
+ // ví dụ tính theo đúng công thức ở Tính giá bán: phí 22,5% + 4.620đ, KOC 3%, ads 10%
+ var vd=[['Giá vốn',52000,'#5aa9ff'],['Phí sàn',31620,'#ff8db5'],['Quảng cáo',12000,'#ffa94d'],['Hoa hồng KOC',3600,'#ffdd66']],ban=120000,lai=vd.reduce(function(t,x){return t-x[1];},ban);
+ g.innerHTML='<div class="auth-c" role="dialog" aria-modal="true" aria-label="'+F[0]+'"><div class="auth-l"><div class="lg"><span>'+S.svg('price')+'</span>Seller Toolkit</div><h1>Biết lãi thật trên từng chiếc quần</h1><div class="auth-v"><div class="v0">Ví dụ bán một chiếc quần<b>'+S.vndd(ban)+'</b></div>'+
+  '<div class="vb" aria-hidden="true">'+vd.concat([['',lai,'#5fe0a0']]).map(function(x){return '<i style="flex:'+x[1]+' 1 0;background:'+x[2]+'"></i>';}).join('')+'</div>'+vd.map(function(x){return '<div><span><i style="background:'+x[2]+'"></i>'+x[0]+'</span>'+S.vndd(x[1])+'</div>';}).join('')+'<div class="v1">Còn lãi<b>'+S.vndd(lai)+'</b></div></div></div>'+
+  '<div class="auth-r"><form class="auth-box" id="au_form" novalidate><h2>'+F[0]+'</h2>'+(F[1]?'<p class="sub">'+F[1]+'</p>':'')+F[2]+'<button class="btn primary" id="au_go">'+F[3]+'</button><div id="au_msg"></div><div class="alt">'+F[4]+'</div></form></div><button type="button" class="auth-x" id="au_close" aria-label="Đóng">×</button></div>';
+ document.body.appendChild(g);$('#app').inert=true;
+ if(matchMedia('(hover:hover)').matches)$('.input',g).focus();
  var box=$('#au_msg',g);if(note)msg(box,'err',note);
  if(gate.phone&&$('#au_phone',g))$('#au_phone',g).value=gate.phone;
  $$('[data-m]',g).forEach(function(b){b.addEventListener('click',function(){gate(b.getAttribute('data-m'));});});
